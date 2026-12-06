@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mall.mapper.OrderMapper">
+
+    <!-- 故意使用 ${} 拼接模糊查询与 ORDER BY 字段，演示跨文件 MyBatis XML SQL 注入审计 -->
+    <select id="findOrdersSorted" resultType="com.demo.mall.model.Order">
+        SELECT id, order_no, user_id, total_amount, status
+        FROM t_orders
+        WHERE product_name LIKE '%${keyword}%'
+        ORDER BY ${sortField} DESC
+    </select>
+
+    <!-- 安全的参数化查询 -->
+    <select id="findById" resultType="com.demo.mall.model.Order">
+        SELECT id, order_no, user_id, total_amount, status
+        FROM t_orders
+        WHERE id = #{orderId}
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM t_orders WHERE id = #{orderId}
+    </delete>
+
+    <select id="getCouponStock" resultType="int">
+        SELECT stock FROM t_coupons WHERE code = #{couponCode}
+    </select>
+
+    <update id="decreaseCouponStock">
+        UPDATE t_coupons SET stock = stock - 1 WHERE code = #{couponCode}
+    </update>
+</mapper>

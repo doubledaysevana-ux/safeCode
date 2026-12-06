@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.safecode.auditor">
+        <contextEnricher implementation="com.safecode.auditor.context.JavaPsiContextEnricher"/>
+    </extensions>
+</idea-plugin>

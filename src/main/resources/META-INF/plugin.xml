@@ -1,0 +1,97 @@
+<idea-plugin>
+    <id>com.safecode.auditor</id>
+    <name>SafeCode AI Security Auditor</name>
+    <vendor email="support@safecode.local" url="https://github.com/safecode/safecode-auditor">SafeCode</vendor>
+
+    <description><![CDATA[
+    <h3>SafeCode AI Security Auditor</h3>
+    <p>An IntelliJ IDEA plugin for AI-powered static + semantic security code auditing, optimized for <b>Java (Spring Boot / Servlet / JDBC / MyBatis)</b> and <b>JavaScript / TypeScript (DOM / React / Vue / Node.js)</b>.</p>
+    <ul>
+      <li><b>Multi-LLM Support:</b> OpenAI-compatible APIs (DeepSeek, Qwen, OpenAI, SiliconFlow, GLM, Kimi, OneAPI), Anthropic Claude, Google Gemini, local Ollama (code stays private), and custom enterprise HTTP gateways.</li>
+      <li><b>Hybrid Audit Engine:</b> Combines fast static sink pre-scanning, cross-file call-chain / MyBatis XML / JS module context extraction, and Source-Sanitizer-Sink LLM taint analysis.</li>
+      <li><b>IDE Integration:</b> Right-click audit for selections, files, or directories; inline editor vulnerability highlights; one-click AI fix application; ToolWindow details &amp; Markdown report export.</li>
+    </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends optional="true" config-file="safecode-java.xml">com.intellij.modules.java</depends>
+
+    <extensionPoints>
+        <extensionPoint name="contextEnricher"
+                        interface="com.safecode.auditor.context.LanguageContextEnricher"
+                        dynamic="true"/>
+    </extensionPoints>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable
+                id="com.safecode.auditor.settings"
+                parentId="tools"
+                displayName="SafeCode AI Security Auditor"
+                instance="com.safecode.auditor.settings.SafeCodeSettingsConfigurable"/>
+
+        <toolWindow
+                id="SafeCode Audit"
+                anchor="right"
+                icon="/icons/safecode.svg"
+                factoryClass="com.safecode.auditor.ui.SafeCodeToolWindowFactory"/>
+
+        <externalAnnotator
+                language=""
+                implementationClass="com.safecode.auditor.annotator.SafeCodeExternalAnnotator"/>
+
+        <notificationGroup
+                id="SafeCode Notifications"
+                displayType="BALLOON"/>
+    </extensions>
+
+    <extensions defaultExtensionNs="com.safecode.auditor">
+        <contextEnricher implementation="com.safecode.auditor.context.JavaScriptContextEnricher"/>
+    </extensions>
+
+    <actions>
+        <group id="SafeCode.EditorPopupGroup"
+               text="SafeCode AI 安全审计"
+               description="AI 安全代码审计"
+               icon="/icons/safecode.svg"
+               popup="true">
+            <add-to-group group-id="EditorPopupMenu" anchor="first"/>
+            <action id="SafeCode.AuditSelectionAction"
+                    class="com.safecode.auditor.action.AuditSelectionAction"
+                    text="AI 安全审计：选中代码片段"
+                    description="使用配置的大模型对当前选中的代码片段进行安全审计"/>
+            <action id="SafeCode.AuditCurrentFileAction"
+                    class="com.safecode.auditor.action.AuditCurrentFileAction"
+                    text="AI 安全审计：当前文件"
+                    description="使用配置的大模型对当前打开的文件进行安全审计"/>
+            <separator/>
+            <action id="SafeCode.OpenSettingsFromEditorAction"
+                    class="com.safecode.auditor.action.OpenSettingsAction"
+                    text="SafeCode：配置大模型..."
+                    description="打开 SafeCode 大模型与审计策略设置"/>
+        </group>
+
+        <action id="SafeCode.AuditSelectedPathsAction"
+                class="com.safecode.auditor.action.AuditSelectedPathsAction"
+                text="SafeCode：AI 安全审计所选文件/目录"
+                description="批量审计所选文件或目录下的源码安全风险"
+                icon="/icons/safecode.svg">
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+
+        <group id="SafeCode.ToolsMenuGroup"
+               text="SafeCode 安全审计"
+               description="SafeCode AI 安全代码审计工具"
+               icon="/icons/safecode.svg"
+               popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <reference ref="SafeCode.AuditCurrentFileAction"/>
+            <reference ref="SafeCode.AuditSelectedPathsAction"/>
+            <action id="SafeCode.ClearAuditCacheAction"
+                    class="com.safecode.auditor.action.ClearAuditCacheAction"
+                    text="清空审计结果与缓存"
+                    description="清空当前项目的安全审计发现与 SHA-256 缓存"/>
+            <separator/>
+            <reference ref="SafeCode.OpenSettingsFromEditorAction"/>
+        </group>
+    </actions>
+</idea-plugin>
