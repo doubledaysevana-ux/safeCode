@@ -28,27 +28,29 @@ SafeCode 是一款面向 **IntelliJ IDEA** 的大模型驱动安全代码审计�
 ## 构建与安装
 
 ### 环境要求
-- JDK 17+（已在本地 JDK 24 环境下通过 `--release 17` 交叉编译验证）
+- JDK 17+（已通过 `--release 17` 交叉编译验证）
 - 兼容 IntelliJ IDEA **2023.3 ~ 2026.x**
 
-### 1. 从源码编译打包
-在项目根目录 `f:\safeCode` 执行（如系统未配置全局 `JAVA_HOME`，请先指定到你的 JDK 目录）：
+### 方式一：直接下载安装包（推荐）
+1. 前往 [GitHub Releases](https://github.com/doubledaysevana-ux/safeCode/releases) 下载最新版本的 `safeCode-x.x.x.zip`。
+2. 打开 IntelliJ IDEA -> `Settings`（或 `Preferences`）-> `Plugins`。
+3. 点击右上角齿轮图标 ⚙️ -> 选择 `Install Plugin from Disk...`。
+4. 选中下载的 `safeCode-*.zip` 并重启 IDEA。
+
+### 方式二：从源码编译打包
+在项目根目录执行：
 
 ```powershell
-$env:JAVA_HOME = "F:\jdk"
-$env:PATH = "F:\jdk\bin;$env:PATH"
+# Windows
 .\gradlew.bat buildPlugin
+
+# macOS / Linux
+./gradlew buildPlugin
 ```
 
-打包完成后，安装包位于：
-`build/distributions/safeCode-1.0.0.zip`
+打包完成后，安装包位于：`build/distributions/safeCode-1.0.0.zip`，随后按上述方式通过 `Install Plugin from Disk...` 安装即可。
 
-### 2. 安装到 IntelliJ IDEA
-1. 打开 IntelliJ IDEA -> `Settings`（或 `Preferences`）-> `Plugins`。
-2. 点击右上角齿轮图标 ⚙️ -> 选择 `Install Plugin from Disk...`。
-3. 选中 `f:\safeCode\build\distributions\safeCode-1.0.0.zip` 并重启 IDEA。
-
-### 3. 配置大模型
+### 配置大模型
 打开 `Settings -> Tools -> SafeCode AI Security Auditor`：
 - **使用在线 API Key**：在“快速厂商预设”中选择 `DeepSeek`、`通义千问 Qwen`、`OpenAI`、`Claude`、`Gemini` 等，填入 API Key 后点击 **测试连接**。
 - **使用本地模型（代码不出域）**：先启动本地 `ollama serve`，预设选择 `Ollama 本地服务`（默认 `http://localhost:11434`），点击 **拉取模型列表** 选择本地代码模型即可。
